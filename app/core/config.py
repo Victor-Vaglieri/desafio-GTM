@@ -99,7 +99,7 @@ class Settings(BaseSettings):
     jwt_secret_key: str = ""
     jwt_expire_minutes: int = Field(default=60, ge=1)
 
-    demo_user_email: str = "demo@desagio.local"
+    demo_user_email: str = "demo@gtm.local"
     demo_user_password: str = ""
     seed_demo_user: bool = True
 

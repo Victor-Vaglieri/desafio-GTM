@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: desagio-payments-api
+    name: gtm-payments-api
     runtime: docker
     plan: free
     dockerfilePath: ./Dockerfile

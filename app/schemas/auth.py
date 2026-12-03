@@ -58,7 +58,7 @@ class LoginRequest(BaseModel):
     email: NormalizedEmail = Field(
         ...,
         description="Registered user email address.",
-        examples=["demo@desagio.local"],
+        examples=["demo@gtm.local"],
     )
     password: str = Field(
         ...,
@@ -75,7 +75,7 @@ class UserResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
     id: uuid.UUID = Field(..., examples=["550e8400-e29b-41d4-a716-446655440000"])
-    email: str = Field(..., examples=["demo@desagio.local"])
+    email: str = Field(..., examples=["demo@gtm.local"])
     full_name: str = Field(..., examples=["Demo User"])
     is_active: bool = Field(..., examples=[True])
     created_at: datetime = Field(..., examples=["2026-12-03T12:00:00Z"])

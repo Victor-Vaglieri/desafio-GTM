@@ -1,1 +1,1 @@
-"""Deságio Payments API application package."""
+"""GTM Payments API application package."""

@@ -1,4 +1,4 @@
-# Deságio Payments API
+# GTM Payments API
 
 API REST de pagamentos para plataforma de produtos digitais e pedidos, desenvolvida em **Python 3.12** e **FastAPI**, com persistência em **PostgreSQL 16**, autenticação **JWT (HS256)** com hash **Argon2id**, máquina de estados persistente, idempotência por usuário, webhooks autenticados via **HMAC-SHA256** e integração desacoplada com o gateway de pagamentos **Juntos Se Faz**.
 
@@ -22,7 +22,7 @@ API REST de pagamentos para plataforma de produtos digitais e pedidos, desenvolv
 
 ## Visão Geral
 
-A **Deságio Payments API** gerencia o ciclo de vida completo de pagamentos (`pix`, `card` e `boleto`) de uma plataforma de produtos digitais e pedidos, oferecendo:
+A **GTM Payments API** gerencia o ciclo de vida completo de pagamentos (`pix`, `card` e `boleto`) de uma plataforma de produtos digitais e pedidos, oferecendo:
 
 - Isolamento estrito de dados por usuário autenticado (multi-tenant em nível de conta).
 - Integração dual com o gateway **Juntos Se Faz** (`GATEWAY_MODE=staging` para chamadas HTTP reais ao ambiente de homologação e `GATEWAY_MODE=mock` para desenvolvimento/demonstração offline com paridade contratual).

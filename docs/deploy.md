@@ -1,6 +1,6 @@
 # Guia de Deploy em Produção — Supabase (PostgreSQL 16) + Render (Docker)
 
-Este guia descreve o passo a passo completo para publicar a **Deságio Payments API** utilizando o plano gratuito do **Supabase** (PostgreSQL 16 gerenciado) e do **Render** (Docker Web Service via Blueprint `render.yaml`).
+Este guia descreve o passo a passo completo para publicar a **GTM Payments API** utilizando o plano gratuito do **Supabase** (PostgreSQL 16 gerenciado) e do **Render** (Docker Web Service via Blueprint `render.yaml`).
 
 ---
 
@@ -142,7 +142,7 @@ A arquitetura desacoplada por protocolo (`PaymentGatewayClient`) permite alterna
 
 ## 7. Validação Pós-Deploy
 
-Substitua `<RENDER_URL>` pela URL HTTPS gerada pelo Render (ex.: `https://desagio-payments-api.onrender.com`).
+Substitua `<RENDER_URL>` pela URL HTTPS gerada pelo Render (ex.: `https://gtm-payments-api.onrender.com`).
 
 ### 7.1 Health Check
 

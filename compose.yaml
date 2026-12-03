@@ -33,7 +33,7 @@ services:
       DATABASE_URL: ${DATABASE_URL}
       JWT_SECRET_KEY: ${JWT_SECRET_KEY}
       JWT_EXPIRE_MINUTES: ${JWT_EXPIRE_MINUTES:-60}
-      DEMO_USER_EMAIL: ${DEMO_USER_EMAIL:-demo@desagio.local}
+      DEMO_USER_EMAIL: ${DEMO_USER_EMAIL:-demo@gtm.local}
       DEMO_USER_PASSWORD: ${DEMO_USER_PASSWORD}
       GATEWAY_MODE: ${GATEWAY_MODE:-mock}
       JUNTOS_SE_FAZ_BASE_URL: ${JUNTOS_SE_FAZ_BASE_URL:-https://www.juntosefaz.com.br/gateway/api/v1}

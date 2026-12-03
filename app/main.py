@@ -87,7 +87,7 @@ async def _lifespan(_app: FastAPI) -> AsyncIterator[None]:
 def create_app() -> FastAPI:
     """Application factory for the FastAPI service."""
     application = FastAPI(
-        title="Deságio Payments API",
+        title="GTM Payments API",
         version="0.1.0",
         description=_API_DESCRIPTION,
         openapi_tags=_OPENAPI_TAGS,
