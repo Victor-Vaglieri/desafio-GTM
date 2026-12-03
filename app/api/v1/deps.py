@@ -1,9 +1,10 @@
 from __future__ import annotations
 
 import uuid
+from collections.abc import Generator
 
 import jwt
-from fastapi import Depends, HTTPException, status
+from fastapi import Depends, HTTPException, Request, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.orm import Session
 
@@ -11,6 +12,8 @@ from app.core.config import Settings, get_settings
 from app.core.security import decode_access_token
 from app.db.models import User
 from app.db.session import get_db
+from app.gateway.base import PaymentGatewayClient
+from app.gateway.factory import get_payment_gateway_client
 from app.services.auth_service import get_user_by_id
 
 bearer_scheme = HTTPBearer(
@@ -47,3 +50,22 @@ def get_current_user(
     if user is None or not user.is_active:
         raise _unauthorized("User account not found or inactive.")
     return user
+
+
+def get_gateway_client(
+    request: Request,
+    settings: Settings = Depends(get_settings),
+) -> Generator[PaymentGatewayClient, None, None]:
+    """Yield the configured payment gateway client and unconditionally close it on exit."""
+    if settings.gateway_mode == "mock":
+        client: PaymentGatewayClient | None = getattr(request.app.state, "mock_gateway_client", None)
+        if client is None:
+            client = get_payment_gateway_client(settings)
+            request.app.state.mock_gateway_client = client
+    else:
+        client = get_payment_gateway_client(settings)
+
+    try:
+        yield client
+    finally:
+        client.close()
