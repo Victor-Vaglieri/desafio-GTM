@@ -27,9 +27,39 @@ Payments API built with FastAPI, SQLAlchemy 2, PostgreSQL 16, structured JSON lo
 1. Configure `DEMO_USER_EMAIL` and `DEMO_USER_PASSWORD` in `.env` (for optional startup seeding) or register a new
    account via **`POST /api/v1/auth/register`**.
 2. Call **`POST /api/v1/auth/login`** with your credentials and copy the returned `access_token`.
-3. Click **Authorize** at the top-right, provide `Bearer <access_token>` (token value in the HTTP Bearer field), and
-   invoke protected endpoints such as **`GET /api/v1/auth/me`**.
+3. Click **Authorize** at the top-right, provide the Bearer token in the HTTP Bearer field, and invoke protected
+   endpoints under **Authentication** and **Payments**.
+
+### Payments & Idempotency
+- Pass an `Idempotency-Key` header on **`POST /api/v1/payments`** to safely retry payment creation without
+  duplicates (replays return `200 OK` with `X-Idempotency-Replayed: true`; conflicting payloads return `409 Conflict`).
+- Lifecycle transitions (**`/approve`**, **`/decline`**, **`/cancel`**, **`/refund`**) are enforced by a strict state
+  machine before invoking the payment gateway.
+
+### Inbound Webhooks
+- **`POST /api/v1/webhooks/payments`** authenticates requests via HMAC-SHA256 (`X-Webhook-Signature: sha256=<hex>` or
+  `<hex>`) computed over the exact raw request body bytes using `WEBHOOK_SECRET`, enforces a 32 KB payload limit, and
+  deduplicates deliveries by `event_id`.
 """.strip()
+
+_OPENAPI_TAGS: list[dict[str, str]] = [
+    {
+        "name": "Health",
+        "description": "Service and database readiness checks.",
+    },
+    {
+        "name": "Authentication",
+        "description": "User registration, HS256 JWT login, and authenticated profile inspection.",
+    },
+    {
+        "name": "Payments",
+        "description": "User-scoped payment creation, listing, sync, lifecycle actions, and audit events.",
+    },
+    {
+        "name": "Webhooks",
+        "description": "HMAC-SHA256 authenticated inbound gateway notifications with atomic deduplication.",
+    },
+]
 
 
 @asynccontextmanager
@@ -60,6 +90,7 @@ def create_app() -> FastAPI:
         title="Deságio Payments API",
         version="0.1.0",
         description=_API_DESCRIPTION,
+        openapi_tags=_OPENAPI_TAGS,
         lifespan=_lifespan,
     )
 
