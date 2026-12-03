@@ -413,6 +413,29 @@ def test_readme_documents_quality_tools_deploy_and_ai_usage(repo_root: Path) -> 
     assert "Google Antigravity" in content, "README.md AI usage section must cite 'Google Antigravity'"
 
 
+def test_readme_documents_public_render_live_demo_urls(repo_root: Path) -> None:
+    readme_path = repo_root / "README.md"
+    assert readme_path.is_file(), "README.md must exist at repository root"
+
+    content = readme_path.read_text(encoding="utf-8")
+    assert "https://gtm-payments-api.onrender.com/docs" in content, (
+        "README.md must document the public Swagger UI URL 'https://gtm-payments-api.onrender.com/docs'"
+    )
+    assert "https://gtm-payments-api.onrender.com/health" in content, (
+        "README.md must document the public health check URL 'https://gtm-payments-api.onrender.com/health'"
+    )
+    assert re.search(r"https?://[^/\s@]+@gtm-payments-api\.onrender\.com", content, re.IGNORECASE) is None, (
+        "README.md public Render URL must not embed credentials"
+    )
+    _assert_no_hardcoded_secrets(content, "README.md")
+
+    for idx, pattern in enumerate(_decode_privacy_patterns(), start=1):
+        assert pattern.search(content) is None, f"README.md violated privacy hygiene rule #{idx}"
+    assert _FORBIDDEN_LEGACY_BRAND_PATTERN.search(unicodedata.normalize("NFC", content)) is None, (
+        "README.md must not contain forbidden legacy brand mentions"
+    )
+
+
 # ---------------------------------------------------------------------------
 # 5. Global Hygiene & Privacy Across Delivery Artifacts
 # ---------------------------------------------------------------------------
