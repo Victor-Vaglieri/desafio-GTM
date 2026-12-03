@@ -3,6 +3,7 @@ from __future__ import annotations
 import uuid
 from datetime import UTC, datetime
 from decimal import Decimal
+from enum import StrEnum
 from typing import Any
 
 from sqlalchemy import (
@@ -25,6 +26,17 @@ JSONBVariant = JSON().with_variant(JSONB(), "postgresql")
 
 def _utcnow() -> datetime:
     return datetime.now(UTC)
+
+
+class PaymentStatus(StrEnum):
+    """Canonical lifecycle statuses for payments."""
+
+    PENDING = "pending"
+    APPROVED = "approved"
+    DECLINED = "declined"
+    FAILED = "failed"
+    CANCELLED = "cancelled"
+    REFUNDED = "refunded"
 
 
 class User(Base):
@@ -66,7 +78,7 @@ class Payment(Base):
     amount: Mapped[Decimal] = mapped_column(Numeric(12, 2), nullable=False)
     currency: Mapped[str] = mapped_column(String(3), default="BRL", nullable=False)
     payment_method: Mapped[str] = mapped_column(String(32), default="pix", nullable=False)
-    status: Mapped[str] = mapped_column(String(32), default="pending", index=True, nullable=False)
+    status: Mapped[str] = mapped_column(String(32), default=PaymentStatus.PENDING, index=True, nullable=False)
     description: Mapped[str | None] = mapped_column(String(500), nullable=True)
     customer_name: Mapped[str | None] = mapped_column(String(255), nullable=True)
     customer_email: Mapped[str | None] = mapped_column(String(255), nullable=True)
