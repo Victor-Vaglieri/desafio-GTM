@@ -2,6 +2,14 @@
 
 API REST de pagamentos para plataforma de produtos digitais e pedidos, desenvolvida em **Python 3.12** e **FastAPI**, com persistência em **PostgreSQL 16**, autenticação **JWT (HS256)** com hash **Argon2id**, máquina de estados persistente, idempotência por usuário, webhooks autenticados via **HMAC-SHA256** e integração desacoplada com o gateway de pagamentos **Juntos Se Faz**.
 
+## Demo ao Vivo (Render + Supabase)
+
+- **API Base:** [https://gtm-payments-api.onrender.com](https://gtm-payments-api.onrender.com)
+- **Swagger UI (interativo):** [https://gtm-payments-api.onrender.com/docs](https://gtm-payments-api.onrender.com/docs)
+- **Health Check:** [https://gtm-payments-api.onrender.com/health](https://gtm-payments-api.onrender.com/health)
+
+> **Nota:** A instância pública executa em `GATEWAY_MODE=mock` (sem dependência de token pago externo, mantendo paridade contratual com o gateway **Juntos Se Faz**) no **Render Free Tier + Supabase PostgreSQL 16** — a primeira requisição após inatividade pode levar ~30s para acordar o serviço. Para testar os endpoints protegidos, crie uma conta em `POST /api/v1/auth/register`, faça login em `POST /api/v1/auth/login` e clique em **Authorize** no Swagger UI.
+
 ---
 
 ## Sumário
