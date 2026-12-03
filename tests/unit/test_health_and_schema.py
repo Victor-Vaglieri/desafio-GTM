@@ -198,6 +198,7 @@ def test_docs_and_openapi_schema_are_available_with_bearer_security(client: Any)
     schema = openapi_response.json()
 
     assert "openapi" in schema
+    assert schema.get("info", {}).get("title") == "GTM Payments API"
     paths = schema.get("paths", {})
     for expected_path in (
         "/health",

@@ -53,7 +53,7 @@ def test_seed_demo_user_skips_when_password_is_empty_or_placeholder(
     from app.db.models import User
     from app.services.auth_service import seed_demo_user
 
-    target_email = "skipped-demo@desagio.local"
+    target_email = "skipped-demo@gtm.local"
     settings = Settings(
         _env_file=None,
         app_env="development",
@@ -77,7 +77,7 @@ def test_seed_demo_user_skips_when_seed_flag_is_false(
     from app.db.models import User
     from app.services.auth_service import seed_demo_user
 
-    target_email = "disabled-demo@desagio.local"
+    target_email = "disabled-demo@gtm.local"
     settings = Settings(
         _env_file=None,
         app_env="development",

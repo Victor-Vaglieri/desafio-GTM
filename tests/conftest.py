@@ -14,7 +14,7 @@ if TYPE_CHECKING:
 
 TEST_JWT_SECRET = "T3st#JwT$S3cr3t!K9mP2vL8nQ4xR7wT5yB3cF6jD1"
 TEST_WEBHOOK_SECRET = "W3bh00k#S3cr3t!M7kN2pQ9vX4zB8cD1fG5hJ6lR3"
-TEST_DEMO_EMAIL = "demo@desagio.local"
+TEST_DEMO_EMAIL = "demo@gtm.local"
 TEST_DEMO_PASSWORD = "DemoPassword123!"
 
 

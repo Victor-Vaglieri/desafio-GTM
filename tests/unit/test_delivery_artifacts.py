@@ -1,6 +1,9 @@
 from __future__ import annotations
 
 import re
+import subprocess
+import tomllib
+import unicodedata
 from pathlib import Path
 from typing import Any
 
@@ -54,6 +57,28 @@ _FORBIDDEN_SECRET_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
         ),
     ),
 )
+
+
+_FORBIDDEN_LEGACY_BRAND_PATTERN: re.Pattern[str] = re.compile(
+    "|".join(
+        (
+            "desa" + "gio",
+            "des\u00e1" + "gio",
+        )
+    ),
+    re.IGNORECASE,
+)
+
+
+def _list_tracked_repo_files(repo_root: Path) -> list[str]:
+    result = subprocess.run(
+        ["git", "ls-files"],
+        cwd=repo_root,
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    return [line.strip() for line in result.stdout.splitlines() if line.strip()]
 
 
 def _load_yaml_mapping(path: Path) -> dict[str, Any]:
@@ -424,3 +449,69 @@ def test_local_study_guide_is_gitignored_and_excluded_from_delivery_docs(repo_ro
         assert "guia_completo.md" not in doc_path.read_text(encoding="utf-8"), (
             f"{rel_path} must not reference the local gitignored study guide"
         )
+
+
+# ---------------------------------------------------------------------------
+# 6. Project Branding Consistency (GTM Payments API)
+# ---------------------------------------------------------------------------
+
+
+def test_tracked_repository_files_contain_no_legacy_brand_typo(repo_root: Path) -> None:
+    tracked_files = _list_tracked_repo_files(repo_root)
+    tracked_set = set(tracked_files)
+
+    required_files = {
+        "README.md",
+        "docs/deploy.md",
+        "render.yaml",
+        "pyproject.toml",
+        "compose.yaml",
+    }
+    assert required_files <= tracked_set, f"Missing expected tracked files: {sorted(required_files - tracked_set)}"
+    assert any(path.startswith("app/") for path in tracked_files), "Expected tracked Python modules under app/"
+
+    violations: list[str] = []
+    for rel_path in tracked_files:
+        normalized_path = unicodedata.normalize("NFC", rel_path)
+        if _FORBIDDEN_LEGACY_BRAND_PATTERN.search(normalized_path):
+            violations.append(f"{rel_path}:<filename>")
+
+        file_path = repo_root / rel_path
+        if not file_path.is_file():
+            continue
+        try:
+            content = file_path.read_text(encoding="utf-8")
+        except UnicodeDecodeError:
+            continue
+
+        for line_no, line in enumerate(content.splitlines(), start=1):
+            normalized_line = unicodedata.normalize("NFC", line)
+            if _FORBIDDEN_LEGACY_BRAND_PATTERN.search(normalized_line):
+                violations.append(f"{rel_path}:{line_no}")
+
+    assert not violations, f"Tracked repository files still contain forbidden legacy brand typo: {violations}"
+
+
+def test_canonical_gtm_payments_branding_in_render_pyproject_and_docs(repo_root: Path) -> None:
+    render_config = _load_yaml_mapping(repo_root / "render.yaml")
+    service = _extract_render_web_service(render_config)
+    assert service.get("name") == "gtm-payments-api", (
+        f"render.yaml web service must declare 'name: gtm-payments-api', got: {service.get('name')!r}"
+    )
+
+    pyproject_path = repo_root / "pyproject.toml"
+    assert pyproject_path.is_file(), "pyproject.toml must exist at repository root"
+    pyproject = tomllib.loads(pyproject_path.read_text(encoding="utf-8"))
+    project_name = pyproject.get("project", {}).get("name")
+    assert project_name == "gtm-payments-api", (
+        f"pyproject.toml must declare project.name = 'gtm-payments-api', got: {project_name!r}"
+    )
+
+    readme_content = (repo_root / "README.md").read_text(encoding="utf-8")
+    assert "GTM Payments API" in readme_content, "README.md must display the project title 'GTM Payments API'"
+
+    deploy_content = (repo_root / "docs" / "deploy.md").read_text(encoding="utf-8")
+    assert "GTM Payments API" in deploy_content, "docs/deploy.md must display the project title 'GTM Payments API'"
+    assert "gtm-payments-api.onrender.com" in deploy_content, (
+        "docs/deploy.md must use 'gtm-payments-api.onrender.com' in the example Render URL"
+    )
