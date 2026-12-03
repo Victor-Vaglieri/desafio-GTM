@@ -1,0 +1,43 @@
+services:
+  - type: web
+    name: desagio-payments-api
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: PORT
+        value: "8000"
+      - key: APP_ENV
+        value: production
+      - key: GATEWAY_MODE
+        value: staging
+      - key: JUNTOS_SE_FAZ_BASE_URL
+        value: https://www.juntosefaz.com.br/gateway/api/v1
+      - key: SEED_DEMO_USER
+        value: "false"
+      - key: JWT_EXPIRE_MINUTES
+        value: "60"
+      - key: DB_POOL_PRE_PING
+        value: "true"
+      - key: DB_POOL_SIZE
+        value: "3"
+      - key: DB_MAX_OVERFLOW
+        value: "5"
+      - key: DB_POOL_DISABLE_PREPARES
+        value: "true"
+      - key: LOG_LEVEL
+        value: INFO
+      - key: LOG_FORMAT
+        value: json
+      - key: DATABASE_URL
+        sync: false
+      - key: JWT_SECRET_KEY
+        sync: false
+      - key: WEBHOOK_SECRET
+        sync: false
+      - key: JUNTOS_SE_FAZ_API_TOKEN
+        sync: false
+      - key: DEMO_USER_PASSWORD
+        sync: false
